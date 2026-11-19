@@ -59,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="login.css">
 </head>
 <body class="login-body">
-<main class="login-layout">
+<main id="main" class="login-layout">
     <section class="login-panel">
         <div class="login-contenedor">
             <a href="index.php" class="login-logo"><img src="images/logo.png" alt="Logo de NutriFood"></a>
@@ -71,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php else: ?>
                 <h1>Crear cuenta</h1>
                 <?php if ($error !== ""): ?>
-                    <p class="mensaje-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+                    <p class="mensaje-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
 
                 <form class="login-form" action="registro.php" method="POST">
@@ -92,7 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </section>
 
     <aside class="login-ilustracion">
-        <img src="images/imagen_decorativa.png" alt="Ilustración de alimentos">
+        <img src="images/imagen_decorativa.png" alt="">
     </aside>
 </main>
 </body>

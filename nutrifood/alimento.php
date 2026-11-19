@@ -27,6 +27,9 @@ if ($alimentoSeleccionado === null) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a href="#main" class="skip-link">
+    Saltar al contenido principal
+</a>
 <header class="header">
     <a class="logo-mini" href="index.php" aria-label="NutriFood, inicio">
         <img src="images/logo.png" alt="Logo de NutriFood">
@@ -39,7 +42,7 @@ if ($alimentoSeleccionado === null) {
     <a class="login-enlace" href="login.php">Iniciar sesión</a>
 </header>
 
-<main class="detalle-seccion">
+<main id="main" class="detalle-seccion">
 <?php if ($alimentoSeleccionado !== null): ?>
     <div class="detalle-layout">
         <section class="detalle-producto">
@@ -67,7 +70,7 @@ if ($alimentoSeleccionado === null) {
                 <h2>Valor nutricional</h2>
                 <div class="tabla-contenedor">
                     <table class="tabla-nutricional">
-                        <thead><tr><th>Componente</th><th>Por 100 g</th><th>Por ración</th></tr></thead>
+                        <thead><tr><th scope="col">Componente</th><th scope="col">Por 100 g</th><th scope="col">Por ración</th></tr></thead>
                         <tbody>
                             <tr><td>Valor energético</td><td></td><td></td></tr>
                             <tr><td>Grasas</td><td></td><td></td></tr>

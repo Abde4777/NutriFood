@@ -25,11 +25,14 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a href="#main" class="skip-link">
+    Saltar al contenido principal
+</a>
 <header class="header">
     <a class="logo-mini" href="index.php" aria-label="NutriFood, inicio">
         <img src="images/logo.png" alt="Logo de NutriFood">
     </a>
-    <nav class="nav">
+    <nav class="nav" aria-label="Navegación principal">
         <a class="activo" href="index.php">Inicio</a>
         <a href="#categorias">Categorías</a>
         <a href="#alimentos">Alimentos</a>
@@ -43,7 +46,7 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
     <?php endif; ?>
 </header>
 
-<main>
+<main id="main">
     <section class="hero">
         <div class="hero-texto">
             <h1>NutriFood</h1>
@@ -56,7 +59,7 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
             </form>
         </div>
         <div class="hero-ilustracion">
-            <img src="images/imagen_decorativa.png" alt="Ilustración decorativa de alimentos">
+            <img src="images/imagen_decorativa.png" alt="">
         </div>
     </section>
 
