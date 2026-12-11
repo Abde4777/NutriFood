@@ -72,6 +72,16 @@ a {
     border-color: var(--verde-oscuro);
 }
 
+.nav ul {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3vw, 38px);
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
 .login-enlace {
     background: var(--tarjeta);
     border-radius: 24px;
@@ -356,10 +366,12 @@ a {
     flex-wrap: wrap;
 }
 
-.footer h2 {
+.footer-logo {
     margin: 0 0 8px;
     color: var(--verde-oscuro);
     font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    font-weight: bold;
 }
 
 .footer p {
@@ -372,6 +384,15 @@ a {
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
+}
+
+.footer-enlaces ul {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 .footer-enlaces a {
