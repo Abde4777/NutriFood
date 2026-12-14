@@ -1,4 +1,3 @@
-/* Configuración general */
 * {
     box-sizing: border-box;
 }
@@ -100,11 +99,7 @@ body {
     align-self: center;
     margin: 8px 0;
     padding: 11px 20px;
-    cursor: pointer;
-}
-
-.login-form button:hover {
-    background: #bed5b0;
+    cursor: default;
 }
 
 .separador {
@@ -154,23 +149,11 @@ body {
     font-weight: bold;
 }
 
-.mensaje-correcto {
-    margin: 24px 0 12px;
-    line-height: 1.6;
-}
-
-.mensaje-error {
-    margin: 0 0 16px;
-    padding: 10px;
-    border-radius: 10px;
-    background: #f8d7da;
-    color: #842029;
+.mensaje-estatico {
+    margin: 0 0 20px;
+    color: var(--verde-oscuro);
     font-size: 0.9rem;
-}
-
-.enlace-principal {
-    margin-top: 12px;
-    line-height: 1.6;
+    line-height: 1.5;
 }
 
 .login-ilustracion {
@@ -207,7 +190,6 @@ body {
     }
 }
 
-/* Botón para volver a la página principal */
 .boton-principal {
     margin-top: 14px;
 }

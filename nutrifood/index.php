@@ -1,18 +1,62 @@
 <?php
-require_once "datos.php";
+$busqueda = isset($_GET["buscar"]) && is_string($_GET["buscar"])
+    ? trim($_GET["buscar"])
+    : "";
+$categoriaElegida = isset($_GET["categoria"]) && is_string($_GET["categoria"])
+    ? trim($_GET["categoria"])
+    : "";
+$categorias = [];
+$alimentos = [];
+$errorBaseDatos = false;
 
-$busqueda = trim($_GET["buscar"] ?? "");
-$categoriaElegida = trim($_GET["categoria"] ?? "");
+try {
+    require_once __DIR__ . "/db.php";
 
-// Filtramos por nombre, descripción y categoría.
-$alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busqueda, $categoriaElegida) {
-    $coincideNombre = $busqueda === "" ||
-        stripos($alimento["nombre"], $busqueda) !== false ||
-        stripos($alimento["descripcion"], $busqueda) !== false;
-    $coincideCategoria = $categoriaElegida === "" ||
-        $alimento["categoria"] === $categoriaElegida;
-    return $coincideNombre && $coincideCategoria;
-});
+    $consultaCategorias = $pdo->query(
+        "SELECT id, nombre, icono FROM categorias ORDER BY id"
+    );
+    $categorias = $consultaCategorias->fetchAll();
+
+    // Relacionamos cada alimento con su categoría para mostrar el nombre de esta.
+    $sql = "SELECT a.id, a.nombre, a.descripcion, a.imagen, c.nombre AS categoria_nombre
+            FROM alimentos a
+            INNER JOIN categorias c ON c.id = a.categoria_id";
+    $condiciones = [];
+    $parametros = [];
+
+    if ($busqueda !== "") {
+        // El símbolo % permite encontrar el texto dentro del nombre o la descripción.
+        $condiciones[] = "(a.nombre LIKE :buscar_nombre OR a.descripcion LIKE :buscar_descripcion)";
+        $termino = "%" . $busqueda . "%";
+        $parametros[":buscar_nombre"] = $termino;
+        $parametros[":buscar_descripcion"] = $termino;
+    }
+
+    if ($categoriaElegida !== "") {
+        $categoriaId = filter_var(
+            $categoriaElegida,
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1]]
+        );
+        $condiciones[] = "a.categoria_id = :categoria_id";
+        $parametros[":categoria_id"] = $categoriaId === false ? 0 : $categoriaId;
+    }
+
+    // Añadimos solo los filtros que haya elegido el usuario.
+    if ($condiciones) {
+        $sql .= " WHERE " . implode(" AND ", $condiciones);
+    }
+    $sql .= " ORDER BY a.id";
+
+    // prepare() y execute() pasan los valores aparte de la consulta SQL.
+    $consultaAlimentos = $pdo->prepare($sql);
+    $consultaAlimentos->execute($parametros);
+    $alimentos = $consultaAlimentos->fetchAll();
+} catch (PDOException $error) {
+    error_log("Error al consultar NutriFood: " . $error->getMessage());
+    http_response_code(500);
+    $errorBaseDatos = true;
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -41,13 +85,7 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
                 <li><a href="index.php#alimentos">Alimentos</a></li>
             </ul>
         </nav>
-        <?php if (($_GET["acceso"] ?? "") === "correcto"): ?>
-            <a class="usuario-enlace" href="#" aria-label="Usuario conectado">
-                <img src="images/logo_usuario.png" alt="Usuario">
-            </a>
-        <?php else: ?>
-            <a class="login-enlace" href="login.php">Iniciar sesión</a>
-        <?php endif; ?>
+        <a class="login-enlace" href="login.php">Iniciar sesión</a>
     </header>
 
     <main id="main">
@@ -70,13 +108,17 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
         <section class="seccion" id="categorias">
             <h2>Categorías</h2>
             <div class="categorias-grid">
-                <?php foreach ($categorias as $categoria): ?>
-                    <a class="categoria-card"
-                        href="index.php?categoria=<?= urlencode($categoria["nombre"]) ?>#alimentos">
-                        <span class="categoria-nombre"><?= htmlspecialchars($categoria["nombre"], ENT_QUOTES, 'UTF-8') ?></span>
-                        <span class="categoria-icono"><?= $categoria["icono"] ?></span>
-                    </a>
-                <?php endforeach; ?>
+                <?php if ($errorBaseDatos): ?>
+                    <p class="sin-resultados" role="alert">No se pueden cargar las categorías en este momento.</p>
+                <?php else: ?>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <a class="categoria-card"
+                            href="index.php?categoria=<?= urlencode((string)$categoria["id"]) ?>#alimentos">
+                            <span class="categoria-nombre"><?= htmlspecialchars($categoria["nombre"], ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="categoria-icono"><?= htmlspecialchars((string)$categoria["icono"], ENT_QUOTES, 'UTF-8') ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </section>
 
@@ -88,37 +130,30 @@ $alimentosFiltrados = array_filter($alimentos, function ($alimento) use ($busque
                 <?php endif; ?>
             </div>
 
-            <?php if (count($alimentosFiltrados) > 0): ?>
+            <?php if ($errorBaseDatos): ?>
+                <p class="sin-resultados" role="alert">No se pueden cargar los alimentos en este momento.</p>
+            <?php elseif (count($alimentos) > 0): ?>
                 <div class="alimentos-grid">
-                    <?php foreach ($alimentosFiltrados as $alimento): ?>
+                    <?php foreach ($alimentos as $alimento): ?>
                         <article class="alimento-card">
-                            <a class="alimento-imagen" href="alimento.php?slug=<?= urlencode($alimento["slug"]) ?>">
-                                <img src="images/Alimentos/<?= htmlspecialchars($alimento["imagen"], ENT_QUOTES, 'UTF-8') ?>"
+                            <a class="alimento-imagen" href="alimento.php?id=<?= urlencode((string)$alimento["id"]) ?>">
+                                <img src="images/Alimentos/<?= htmlspecialchars((string)$alimento["imagen"], ENT_QUOTES, 'UTF-8') ?>"
                                     alt="<?= htmlspecialchars($alimento["nombre"], ENT_QUOTES, 'UTF-8') ?>">
                             </a>
                             <h3><?= htmlspecialchars($alimento["nombre"], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="descripcion-corta"><?= htmlspecialchars($alimento["descripcion"], ENT_QUOTES, 'UTF-8') ?></p>
-                            <span class="etiqueta"><?= htmlspecialchars($alimento["categoria"], ENT_QUOTES, 'UTF-8') ?></span>
-                            <p class="nivel">Nivel nutricional: <strong><?= htmlspecialchars($alimento["nivel"], ENT_QUOTES, 'UTF-8') ?></strong></p>
-                            <a class="detalle-enlace" href="alimento.php?slug=<?= urlencode($alimento["slug"]) ?>
-                        " aria-label="Ver detalles de <?= htmlspecialchars($alimento["nombre"]) ?>">
+                            <p class="descripcion-corta"><?= htmlspecialchars((string)$alimento["descripcion"], ENT_QUOTES, 'UTF-8') ?></p>
+                            <span class="etiqueta"><?= htmlspecialchars($alimento["categoria_nombre"], ENT_QUOTES, 'UTF-8') ?></span>
+                            <a class="detalle-enlace" href="alimento.php?id=<?= urlencode((string)$alimento["id"]) ?>"
+                                aria-label="Ver detalles de <?= htmlspecialchars($alimento["nombre"], ENT_QUOTES, 'UTF-8') ?>">
                                 Ver detalles
                             </a>
                         </article>
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <p class="sin-resultados">No se han encontrado alimentos de esta categoría.</p>
+                <p class="sin-resultados">No se han encontrado alimentos con esos criterios.</p>
             <?php endif; ?>
 
-            <!-- Índice visual provisional; todavía no cambia de página. -->
-            <nav class="paginacion" aria-label="Paginación">
-                <a href="#alimentos" aria-label="Página anterior">&lt;</a>
-                <a href="#alimentos" class="pagina-activa">1</a>
-                <a href="#alimentos">2</a>
-                <a href="#alimentos">3</a>
-                <a href="#alimentos" aria-label="Página siguiente">&gt;</a>
-            </nav>
         </section>
     </main>
 

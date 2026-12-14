@@ -1,18 +1,35 @@
 <?php
-require_once "datos.php";
-
-$slug = $_GET["slug"] ?? "";
+$idSolicitado = isset($_GET["id"]) && is_string($_GET["id"])
+    ? filter_var($_GET["id"], FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]])
+    : false;
 $alimentoSeleccionado = null;
+$errorBaseDatos = false;
 
-// Buscamos el alimento cuyo identificador coincide con la URL.
-foreach ($alimentos as $alimento) {
-    if ($alimento["slug"] === $slug) {
-        $alimentoSeleccionado = $alimento;
-        break;
+if ($idSolicitado !== false) {
+    try {
+        require_once __DIR__ . "/db.php";
+        $consulta = $pdo->prepare(
+            "SELECT a.id, a.nombre, a.descripcion, a.ingredientes, a.imagen,
+                    a.kcal, a.grasas, a.grasas_saturadas, a.hidratos, a.azucares,
+                    a.fibra, a.proteinas, a.sal
+             FROM alimentos a
+             WHERE a.id = :id"
+        );
+        $consulta->bindValue(":id", $idSolicitado, PDO::PARAM_INT);
+        $consulta->execute();
+        $alimentoSeleccionado = $consulta->fetch();
+    } catch (PDOException $error) {
+        error_log("Error al cargar un alimento de NutriFood: " . $error->getMessage());
+        http_response_code(500);
+        $errorBaseDatos = true;
     }
 }
 
-if ($alimentoSeleccionado === null) {
+if ($alimentoSeleccionado === false || $idSolicitado === false) {
+    $alimentoSeleccionado = null;
+}
+
+if ($alimentoSeleccionado === null && !$errorBaseDatos) {
     http_response_code(404);
 }
 ?>
@@ -52,22 +69,21 @@ if ($alimentoSeleccionado === null) {
                 <section class="detalle-producto">
                     <h1 class="detalle-titulo"><?= htmlspecialchars($alimentoSeleccionado["nombre"], ENT_QUOTES, 'UTF-8') ?></h1>
                     <div class="detalle-imagen">
-                        <img src="images/Alimentos/<?= htmlspecialchars($alimentoSeleccionado["imagen"], ENT_QUOTES, 'UTF-8') ?>"
+                        <img src="images/Alimentos/<?= htmlspecialchars((string)$alimentoSeleccionado["imagen"], ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($alimentoSeleccionado["nombre"], ENT_QUOTES, 'UTF-8') ?>">
                     </div>
-                    <p class="nivel detalle-nivel">Nivel nutricional: <strong><?= htmlspecialchars($alimentoSeleccionado["nivel"], ENT_QUOTES, 'UTF-8') ?></strong></p>
                     <p class="volver-alimentos"><a href="index.php#alimentos">← Volver a los alimentos</a></p>
                 </section>
 
                 <div class="detalle-informacion">
                     <section class="detalle-bloque">
                         <h2>Descripción</h2>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae justo nec neque tincidunt tincidunt. Sed euismod, sapien vitae consequat tincidunt, neque sapien consequat erat, sit amet feugiat lorem mauris vel erat.</p>
+                        <p><?= htmlspecialchars((string)$alimentoSeleccionado["descripcion"], ENT_QUOTES, 'UTF-8') ?></p>
                     </section>
 
                     <section class="detalle-bloque">
                         <h2>Ingredientes</h2>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent consequat, velit at tincidunt malesuada, neque erat tristique nisi, vitae interdum ipsum justo sit amet lectus.</p>
+                        <p><?= htmlspecialchars((string)$alimentoSeleccionado["ingredientes"], ENT_QUOTES, 'UTF-8') ?></p>
                     </section>
 
                     <section class="detalle-bloque">
@@ -83,35 +99,35 @@ if ($alimentoSeleccionado === null) {
                                 <tbody>
                                     <tr>
                                         <td>Valor energético</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["kcal"]) ? htmlspecialchars((string)$alimentoSeleccionado["kcal"], ENT_QUOTES, 'UTF-8') . " kcal" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>Grasas</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["grasas"]) ? htmlspecialchars((string)$alimentoSeleccionado["grasas"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>de las cuales saturadas</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["grasas_saturadas"]) ? htmlspecialchars((string)$alimentoSeleccionado["grasas_saturadas"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>Hidratos de carbono</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["hidratos"]) ? htmlspecialchars((string)$alimentoSeleccionado["hidratos"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>de los cuales azúcares</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["azucares"]) ? htmlspecialchars((string)$alimentoSeleccionado["azucares"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>Fibra</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["fibra"]) ? htmlspecialchars((string)$alimentoSeleccionado["fibra"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>Proteínas</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["proteinas"]) ? htmlspecialchars((string)$alimentoSeleccionado["proteinas"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                     <tr>
                                         <td>Sal</td>
-                                        <td></td>
+                                        <td><?= isset($alimentoSeleccionado["sal"]) ? htmlspecialchars((string)$alimentoSeleccionado["sal"], ENT_QUOTES, 'UTF-8') . " g" : "" ?></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -119,6 +135,10 @@ if ($alimentoSeleccionado === null) {
                     </section>
                 </div>
             </div>
+        <?php elseif ($errorBaseDatos): ?>
+            <h1>No se puede cargar el alimento</h1>
+            <p>Inténtalo de nuevo más tarde.</p>
+            <a href="index.php#alimentos">Volver a los alimentos</a>
         <?php else: ?>
             <h1>Alimento no encontrado</h1>
             <p>El alimento que buscas no existe.</p>
