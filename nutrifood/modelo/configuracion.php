@@ -1,6 +1,10 @@
 <?php
-require_once __DIR__ . "/../vendor/autoload.php";
+// Carga temporal del archivo .env con PHP, sin usar autoload.php.
+$rutaEnv = dirname(__DIR__) . "/.env";
+$variables = file_exists($rutaEnv) ? parse_ini_file($rutaEnv, false, INI_SCANNER_RAW) : [];
 
-// Cargamos las variables del archivo .env que está en la carpeta principal.
-$dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
-$dotenv->safeLoad();
+if (is_array($variables)) {
+    foreach ($variables as $nombre => $valor) {
+        $_ENV[$nombre] = $valor;
+    }
+}
