@@ -121,20 +121,16 @@ body {
     width: 100%;
     margin: 5px 0;
     padding: 11px;
-    cursor: default;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.google-icon {
-    display: inline-block;
-    margin-right: 12px;
-    color: #4285f4;
-    font-weight: bold;
-}
-
-.apple-icon {
-    display: inline-block;
-    margin-right: 12px;
-    color: #111;
+.login-github:hover {
+    background: #d7e6cb;
 }
 
 .registro-enlace {

@@ -10,6 +10,8 @@ if (isset($_SESSION["usuario"])) {
 
 $identificador = "";
 $errorLogin = "";
+$mensajeLogin = isset($_SESSION["mensaje_login"]) ? $_SESSION["mensaje_login"] : "";
+unset($_SESSION["mensaje_login"]);
 $mensajeExito = isset($_SESSION["mensaje_exito"]) ? $_SESSION["mensaje_exito"] : "";
 unset($_SESSION["mensaje_exito"]);
 
@@ -28,7 +30,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             require_once __DIR__ . "/../modelo/db.php";
             $usuario = buscarUsuarioPorIdentificador($pdo, $identificador);
 
-            if ($usuario && password_verify($contrasena, $usuario["password_hash"])) {
+            if ($usuario && $usuario["social_provider"] !== null) {
+                $proveedor = $usuario["social_provider"] === "github" ? "GitHub" : $usuario["social_provider"];
+                $errorLogin = "Esta cuenta se creó con " . $proveedor . ". Inicia sesión con ese proveedor.";
+            } elseif ($usuario && $usuario["password_hash"] !== null
+                && password_verify($contrasena, $usuario["password_hash"])) {
                 session_regenerate_id(true);
                 $_SESSION["usuario"] = [
                     "id" => (int) $usuario["id"],
@@ -37,9 +43,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 header("Location: index.php");
                 exit;
+            } else {
+                $errorLogin = "El usuario/correo o la contraseña no son correctos.";
             }
-
-            $errorLogin = "El usuario/correo o la contraseña no son correctos.";
         } catch (PDOException $error) {
             error_log("Error al iniciar sesión en NutriFood: " . $error->getMessage());
             $errorLogin = "No se pudo iniciar sesión. Inténtalo de nuevo más tarde.";
