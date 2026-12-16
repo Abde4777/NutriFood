@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi perfil | NutriFood</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inder&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <a href="#main" class="skip-link">Saltar al contenido principal</a>
@@ -59,6 +60,9 @@
                 <input type="text" id="nickname" name="nickname" maxlength="50"
                     value="<?= htmlspecialchars($datosPerfil["nickname"], ENT_QUOTES, 'UTF-8') ?>" required>
 
+                <label for="fullname">Nombre completo</label>
+                <input type="text" id="fullname" name="fullname" maxlength="120"
+                    value="<?= htmlspecialchars($datosPerfil["fullname"], ENT_QUOTES, 'UTF-8') ?>">
                 <label for="email">Correo electrónico</label>
                 <input type="email" id="email" name="email" maxlength="254"
                     value="<?= htmlspecialchars($datosPerfil["email"], ENT_QUOTES, 'UTF-8') ?>" required>

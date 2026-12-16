@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NutriFood | Alimentación</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inder&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -54,6 +55,7 @@
                 <p>Descubre la información nutricional de tus alimentos</p>
                 <form class="buscador" action="index.php" method="GET">
                     <input type="hidden" name="orden" value="<?= htmlspecialchars($ordenElegido, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="guardar_busqueda" value="1">
                     <label class="solo-lectores" for="buscar">Buscar alimentos</label>
                     <input type="search" id="buscar" name="buscar" placeholder="Busca un alimento..."
                         value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>">

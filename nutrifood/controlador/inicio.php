@@ -8,6 +8,9 @@ require_once __DIR__ . "/../modelo/alimentos.php";
 $busqueda = isset($_GET["buscar"]) && is_string($_GET["buscar"])
     ? trim($_GET["buscar"])
     : "";
+$guardarBusqueda = isset($_GET["guardar_busqueda"])
+    && is_string($_GET["guardar_busqueda"])
+    && $_GET["guardar_busqueda"] === "1";
 $categoriaElegida = isset($_GET["categoria"]) && is_string($_GET["categoria"])
     ? trim($_GET["categoria"])
     : "";
@@ -64,6 +67,16 @@ $errorBaseDatos = false;
 
 try {
     require_once __DIR__ . "/../modelo/db.php";
+    // Solo guardamos una búsqueda cuando se envía el formulario.
+    if ($guardarBusqueda) {
+        if ($busqueda !== "") {
+            guardarBusqueda($pdo, $busqueda);
+        }
+
+        // Quitamos la marca de envío para que recargar no duplique la búsqueda.
+        header("Location: index.php?buscar=" . urlencode($busqueda) . "&orden=" . urlencode($ordenElegido));
+        exit;
+    }
 
     $categorias = obtenerCategorias($pdo);
 

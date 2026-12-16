@@ -8,6 +8,13 @@ function obtenerCategorias($pdo)
     return $consulta->fetchAll();
 }
 
+function guardarBusqueda($pdo, $termino)
+{
+    $consulta = $pdo->prepare(
+        "INSERT INTO busquedas (termino) VALUES (:termino)"
+    );
+    $consulta->execute([":termino" => $termino]);
+}
 function crearFiltrosAlimentos($busqueda, $categoriaId)
 {
     $condiciones = [];

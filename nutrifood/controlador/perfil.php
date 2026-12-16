@@ -13,7 +13,7 @@ require_once __DIR__ . "/perfil_imagen.php";
 $usuarioId = (int) $_SESSION["usuario"]["id"];
 $errores = [];
 $mensajeExito = "";
-$datosPerfil = ["nickname" => "", "email" => ""];
+$datosPerfil = ["nickname" => "", "email" => "", "fullname" => ""];
 $usuarioPerfil = ["foto_usuario" => null, "password_hash" => null, "social_provider" => null];
 
 try {
@@ -28,6 +28,7 @@ try {
 
     $datosPerfil["nickname"] = $usuarioPerfil["nickname"];
     $datosPerfil["email"] = $usuarioPerfil["email"];
+    $datosPerfil["fullname"] = $usuarioPerfil["fullname"] ?? "";
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $datosPerfil["nickname"] = isset($_POST["nickname"]) && is_string($_POST["nickname"])
@@ -35,6 +36,9 @@ try {
             : "";
         $datosPerfil["email"] = isset($_POST["email"]) && is_string($_POST["email"])
             ? trim($_POST["email"])
+            : "";
+        $datosPerfil["fullname"] = isset($_POST["fullname"]) && is_string($_POST["fullname"])
+            ? trim($_POST["fullname"])
             : "";
         $contrasenaActual = isset($_POST["contrasena_actual"]) && is_string($_POST["contrasena_actual"])
             ? $_POST["contrasena_actual"]
@@ -48,6 +52,9 @@ try {
 
         if ($datosPerfil["nickname"] === "" || strlen($datosPerfil["nickname"]) > 50) {
             $errores[] = "El nickname es obligatorio y no puede superar los 50 caracteres.";
+        }
+        if (strlen($datosPerfil["fullname"]) > 120) {
+            $errores[] = "El nombre completo no puede superar los 120 caracteres.";
         }
         if (strlen($datosPerfil["email"]) > 254
             || !filter_var($datosPerfil["email"], FILTER_VALIDATE_EMAIL)) {
@@ -101,6 +108,7 @@ try {
                     $usuarioId,
                     $datosPerfil["nickname"],
                     $datosPerfil["email"],
+                    $datosPerfil["fullname"] !== "" ? $datosPerfil["fullname"] : null,
                     $fotoFinal,
                     $hashNuevo
                 );
@@ -114,6 +122,7 @@ try {
                 $usuarioPerfil["foto_usuario"] = $fotoFinal;
                 $usuarioPerfil["nickname"] = $datosPerfil["nickname"];
                 $usuarioPerfil["email"] = $datosPerfil["email"];
+                $usuarioPerfil["fullname"] = $datosPerfil["fullname"];
                 $mensajeExito = "Tu perfil se ha actualizado correctamente.";
             } catch (PDOException $error) {
                 if ($fotoNueva !== null) {

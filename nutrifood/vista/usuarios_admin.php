@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Usuarios | NutriFood</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inder&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="pagina-usuarios">
     <a href="#main" class="skip-link">Saltar al contenido principal</a>
     <header class="header">
         <a class="logo-mini" href="index.php" aria-label="NutriFood, inicio"><img src="images/logo.png" alt="Logo de NutriFood"></a>
@@ -43,7 +44,7 @@
         <div class="tabla-usuarios-contenedor">
             <table class="tabla-usuarios">
                 <thead>
-                    <tr><th>Foto de perfil</th><th>Nickname</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr>
+                    <tr><th>Foto de perfil</th><th>Nickname</th><th>Nombre completo</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($usuarios as $usuario): ?>
@@ -56,6 +57,7 @@
                                 <?php endif; ?>
                             </td>
                             <td><?= htmlspecialchars($usuario["nickname"], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= !empty($usuario["fullname"]) ? htmlspecialchars($usuario["fullname"], ENT_QUOTES, 'UTF-8') : "—" ?></td>
                             <td><?= htmlspecialchars($usuario["email"], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $usuario["admin"] === 1 ? "Admin" : "Usuario" ?></td>
                             <td class="acciones-usuario-admin">
@@ -77,12 +79,24 @@
                         </tr>
                     <?php endforeach; ?>
                     <?php if (!$usuarios): ?>
-                        <tr><td colspan="5">No hay usuarios registrados.</td></tr>
+                        <tr><td colspan="6">No hay usuarios registrados.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </main>
-    <footer class="footer"><p class="footer-logo">NutriFood</p><p class="copyright">© <?= date("Y") ?> NutriFood</p></footer>
+    <footer class="footer">
+        <div class="footer-descripcion">
+            <p class="footer-logo">NutriFood</p>
+            <p>Descubre la información nutricional de tus alimentos de forma clara y accesible.</p>
+        </div>
+        <div class="footer-enlaces">
+            <ul>
+                <li><a href="index.php#categorias">Categorías</a></li>
+                <li><a href="index.php#alimentos">Alimentos</a></li>
+            </ul>
+        </div>
+        <p class="copyright">© <?= date("Y") ?> NutriFood<br>Información nutricional orientativa</p>
+    </footer>
 </body>
 </html>

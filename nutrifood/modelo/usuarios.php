@@ -104,7 +104,7 @@ function crearUsuarioSocial($pdo, $nickname, $email, $proveedor, $socialId)
 function obtenerPerfilUsuario($pdo, $usuarioId)
 {
     $consulta = $pdo->prepare(
-        "SELECT id, nickname, email, password_hash, foto_usuario, social_provider
+        "SELECT id, nickname, fullname, email, password_hash, foto_usuario, social_provider
          FROM usuarios
          WHERE id = :id
          LIMIT 1"
@@ -131,12 +131,13 @@ function usuarioPerfilYaExiste($pdo, $usuarioId, $nickname, $email)
     return $consulta->fetch() !== false;
 }
 
-function actualizarPerfilUsuario($pdo, $usuarioId, $nickname, $email, $fotoUsuario, $passwordHash)
+function actualizarPerfilUsuario($pdo, $usuarioId, $nickname, $email, $fullname, $fotoUsuario, $passwordHash)
 {
     $consulta = $pdo->prepare(
         "UPDATE usuarios
          SET nickname = :nickname,
              email = :email,
+             fullname = :fullname,
              foto_usuario = :foto_usuario,
              password_hash = COALESCE(:password_hash, password_hash)
          WHERE id = :id"
@@ -144,6 +145,7 @@ function actualizarPerfilUsuario($pdo, $usuarioId, $nickname, $email, $fotoUsuar
     $consulta->execute([
         ":nickname" => $nickname,
         ":email" => $email,
+        ":fullname" => $fullname,
         ":foto_usuario" => $fotoUsuario,
         ":password_hash" => $passwordHash,
         ":id" => $usuarioId,
@@ -189,7 +191,7 @@ function borrarTokenRecordar($pdo, $usuarioId)
 function obtenerTodosLosUsuarios($pdo)
 {
     $consulta = $pdo->query(
-        "SELECT id, nickname, email, foto_usuario, admin FROM usuarios ORDER BY nickname"
+        "SELECT id, nickname, fullname, email, foto_usuario, admin FROM usuarios ORDER BY nickname"
     );
     return $consulta->fetchAll();
 }

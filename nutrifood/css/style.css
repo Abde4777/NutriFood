@@ -1064,3 +1064,14 @@ input:focus-visible {
         padding: 20px;
     }
 }
+
+/* Mantiene el footer abajo cuando la página de usuarios tiene poco contenido. */
+body.pagina-usuarios {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.pagina-usuarios .usuarios-seccion {
+    flex: 1;
+}

@@ -7,7 +7,8 @@ http_response_code(403);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acceso denegado | NutriFood</title>
-    <link rel="stylesheet" href="/practiques/Backend/NutriFood2/nutrifood/style.css">
+    <link rel="icon" type="image/png" href="/practiques/Backend/NutriFood2/nutrifood/images/logo.png">
+    <link rel="stylesheet" href="/practiques/Backend/NutriFood2/nutrifood/css/style.css">
 </head>
 <body>
     <main class="seccion">
