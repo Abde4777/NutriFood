@@ -20,3 +20,24 @@ NOTAS:
 - Al iniciar sesión, el catálogo público continúa mostrando todos los alimentos. Las gestiones de modificación y borrado comprueban que el `usuario_id` corresponda al usuario conectado.
 - El registro solicita nickname, correo y contraseña dos veces. La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.
 - La conexión usa `localhost`, base de datos `nutrifood_db`, usuario `root` y contraseña vacía. Estos valores se configuran en `modelo/db.php`.
+
+CONFIGURACIÓN PARA INSTALAR EL PROYECTO:
+- Copia config/.env.example como config/.env y revisa BASE_PATH para que coincida con la ruta del proyecto en tu Apache.
+- Las claves RECAPTCHA_SITE_KEY y RECAPTCHA_SECRET_KEY se guardan en config/.env. La clave secreta no se debe subir a Git.
+- Las credenciales de MySQL se mantienen en modelo/db.php.
+- .htaccess desactiva el listado de carpetas, bloquea el acceso web a config/, modelo/ y controlador/, protege archivos sensibles y limita el hotlinking de imágenes.
+- Las páginas de error 403 y 404 y sus enlaces usan la ruta local actual. Si se instala el proyecto en otra carpeta, hay que actualizar esas rutas en .htaccess y en errores/403.php y errores/404.php.
+- Las reglas para bloquear una IP y redirigir www están como ejemplos comentados; se activan al definir el caso real.
+
+RECAPTCHA:
+- El login muestra Google reCAPTCHA v2 tras tres intentos fallidos.
+- Copia config/.env.example como config/.env y completa RECAPTCHA_SITE_KEY y RECAPTCHA_SECRET_KEY con claves v2 que permitan el dominio usado (por ejemplo, localhost).
+- La clave pública aparece en el formulario. La clave secreta solo se utiliza en el servidor para validar la respuesta con Google.
+- El contador de intentos fallidos se guarda en la sesión y se reinicia al iniciar sesión correctamente.
+
+RECORDAR SESIÓN:
+- El formulario de login tiene «Recordarme» para mantener el acceso hasta 30 días.
+- La cookie contiene un token aleatorio. usuarios.remember_me_token guarda solo su hash SHA-256 y remember_me_expiry su fecha de caducidad.
+- Al volver, el proyecto comprueba el token y recupera la sesión. Al cerrar sesión, elimina el token y la cookie.
+- La contraseña nunca se guarda en la cookie.
+- La tabla usuarios debe incluir remember_me_token y remember_me_expiry, añadidos con el ALTER TABLE facilitado.

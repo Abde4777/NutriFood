@@ -239,3 +239,16 @@ body {
 .boton-principal a:hover {
     background: #bed5b0;
 }
+
+.opcion-recordarme {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 8px;
+}
+
+.opcion-recordarme input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--verde-oscuro);
+}

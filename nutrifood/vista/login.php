@@ -7,6 +7,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inder&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="login.css">
+    <?php if ($mostrarCaptcha && $captchaConfigurado): ?>
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <?php endif; ?>
 </head>
 <body class="login-body">
 <main id="main" class="login-layout">
@@ -21,6 +24,9 @@
             <?php if ($errorLogin !== ""): ?>
                 <p class="mensaje-error" role="alert"><?= htmlspecialchars($errorLogin, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
+            <?php if ($errorCaptcha !== ""): ?>
+                <p class="mensaje-error" role="alert"><?= htmlspecialchars($errorCaptcha, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
 
             <form class="login-form" action="login.php" method="POST">
                 <label for="identificador">Usuario o correo electrónico</label>
@@ -28,6 +34,17 @@
                     value="<?= htmlspecialchars($identificador, ENT_QUOTES, 'UTF-8') ?>" required>
                 <label for="contrasena">Contraseña</label>
                 <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" required>
+                <label class="opcion-recordarme" for="recordarme">
+                    <input type="checkbox" id="recordarme" name="recordarme" value="1" <?= $recordarme ? "checked" : "" ?>>
+                    Recordarme en este dispositivo
+                </label>
+
+                <?php if ($mostrarCaptcha && $captchaConfigurado): ?>
+                    <div class="captcha-contenedor">
+                        <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars(RECAPTCHA_SITE_KEY, ENT_QUOTES, 'UTF-8') ?>"></div>
+                    </div>
+                <?php endif; ?>
+
                 <button type="submit">Iniciar sesión</button>
             </form>
 

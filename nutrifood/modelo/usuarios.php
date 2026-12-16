@@ -94,3 +94,39 @@ function actualizarPerfilUsuario($pdo, $usuarioId, $nickname, $email, $fotoUsuar
         ":id" => $usuarioId,
     ]);
 }
+function guardarTokenRecordar($pdo, $usuarioId, $hashToken, $fechaCaducidad)
+{
+    $consulta = $pdo->prepare(
+        "UPDATE usuarios
+         SET remember_me_token = :token,
+             remember_me_expiry = :caducidad
+         WHERE id = :id"
+    );
+    $consulta->execute([
+        ":token" => $hashToken,
+        ":caducidad" => $fechaCaducidad,
+        ":id" => $usuarioId,
+    ]);
+}
+
+function buscarUsuarioPorTokenRecordar($pdo, $hashToken)
+{
+    $consulta = $pdo->prepare(
+        "SELECT id, nickname, foto_usuario
+         FROM usuarios
+         WHERE remember_me_token = :token AND remember_me_expiry > NOW()
+         LIMIT 1"
+    );
+    $consulta->execute([":token" => $hashToken]);
+    return $consulta->fetch();
+}
+
+function borrarTokenRecordar($pdo, $usuarioId)
+{
+    $consulta = $pdo->prepare(
+        "UPDATE usuarios
+         SET remember_me_token = NULL, remember_me_expiry = NULL
+         WHERE id = :id"
+    );
+    $consulta->execute([":id" => $usuarioId]);
+}
