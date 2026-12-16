@@ -95,6 +95,18 @@ body {
     font: inherit;
 }
 
+.login-github {
+    display: block;
+    color: var(--texto);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.login-github:hover {
+    background: #bed5b0;
+}
+
 .login-form button {
     align-self: center;
     margin: 8px 0;

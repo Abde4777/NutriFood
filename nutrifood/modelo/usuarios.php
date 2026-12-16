@@ -2,7 +2,7 @@
 function buscarUsuarioPorIdentificador($pdo, $identificador)
 {
     $consulta = $pdo->prepare(
-        "SELECT id, nickname, email, password_hash, foto_usuario, admin
+        "SELECT id, nickname, email, password_hash, foto_usuario, admin, social_provider
          FROM usuarios
          WHERE nickname = :nickname OR email = :email
          LIMIT 1"
@@ -46,10 +46,65 @@ function crearUsuario($pdo, $nickname, $email, $passwordHash)
     return (int) $pdo->lastInsertId();
 }
 
+function buscarUsuarioPorRedSocial($pdo, $proveedor, $socialId)
+{
+    $consulta = $pdo->prepare(
+        "SELECT id, nickname, email, foto_usuario, admin, social_provider
+         FROM usuarios
+         WHERE social_provider = :proveedor AND social_id = :social_id
+         LIMIT 1"
+    );
+    $consulta->execute([
+        ":proveedor" => $proveedor,
+        ":social_id" => $socialId,
+    ]);
+    return $consulta->fetch();
+}
+
+function buscarUsuarioPorCorreo($pdo, $email)
+{
+    $consulta = $pdo->prepare(
+        "SELECT id, nickname, email, foto_usuario, admin, social_id, social_provider
+         FROM usuarios WHERE email = :email LIMIT 1"
+    );
+    $consulta->execute([":email" => $email]);
+    return $consulta->fetch();
+}
+
+function vincularCuentaRedSocial($pdo, $usuarioId, $proveedor, $socialId)
+{
+    $consulta = $pdo->prepare(
+        "UPDATE usuarios
+         SET social_provider = :proveedor, social_id = :social_id
+         WHERE id = :id AND social_provider IS NULL AND social_id IS NULL"
+    );
+    $consulta->execute([
+        ":proveedor" => $proveedor,
+        ":social_id" => $socialId,
+        ":id" => $usuarioId,
+    ]);
+    return $consulta->rowCount() > 0;
+}
+
+function crearUsuarioSocial($pdo, $nickname, $email, $proveedor, $socialId)
+{
+    $consulta = $pdo->prepare(
+        "INSERT INTO usuarios (nickname, email, password_hash, social_provider, social_id)
+         VALUES (:nickname, :email, NULL, :proveedor, :social_id)"
+    );
+    $consulta->execute([
+        ":nickname" => $nickname,
+        ":email" => $email,
+        ":proveedor" => $proveedor,
+        ":social_id" => $socialId,
+    ]);
+    return (int) $pdo->lastInsertId();
+}
+
 function obtenerPerfilUsuario($pdo, $usuarioId)
 {
     $consulta = $pdo->prepare(
-        "SELECT id, nickname, email, password_hash, foto_usuario
+        "SELECT id, nickname, email, password_hash, foto_usuario, social_provider
          FROM usuarios
          WHERE id = :id
          LIMIT 1"

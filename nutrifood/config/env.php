@@ -23,3 +23,14 @@ if (isset($variables["RECAPTCHA_SITE_KEY"])) {
 if (isset($variables["RECAPTCHA_SECRET_KEY"])) {
     define("RECAPTCHA_SECRET_KEY", $variables["RECAPTCHA_SECRET_KEY"]);
 }
+
+if (isset($variables["GITHUB_CLIENT_ID"])) {
+    define("GITHUB_CLIENT_ID", $variables["GITHUB_CLIENT_ID"]);
+}
+if (isset($variables["GITHUB_CLIENT_SECRET"])) {
+    define("GITHUB_CLIENT_SECRET", $variables["GITHUB_CLIENT_SECRET"]);
+}
+
+if (isset($variables["GITHUB_CALLBACK_URL"])) {
+    define("GITHUB_CALLBACK_URL", $variables["GITHUB_CALLBACK_URL"]);
+}

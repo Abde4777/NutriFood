@@ -75,15 +75,19 @@
                 <input type="file" id="foto_usuario" name="foto_usuario" accept="image/jpeg,image/png,image/webp">
                 <small>Formatos permitidos: JPEG, PNG o WebP. Tamaño máximo: 5 MB.</small>
 
-                <h2>Cambiar contraseña</h2>
-                <p>Deja estos campos vacíos si quieres conservar tu contraseña actual.</p>
-                <label for="contrasena_actual">Contraseña actual</label>
-                <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password">
-                <label for="contrasena_nueva">Nueva contraseña</label>
-                <input type="password" id="contrasena_nueva" name="contrasena_nueva" autocomplete="new-password">
-                <small>Mínimo 8 caracteres, con mayúscula, minúscula y número.</small>
-                <label for="repetir_contrasena">Repetir nueva contraseña</label>
-                <input type="password" id="repetir_contrasena" name="repetir_contrasena" autocomplete="new-password">
+                <?php if (empty($usuarioPerfil["social_provider"])): ?>
+                    <h2>Cambiar contraseña</h2>
+                    <p>Deja estos campos vacíos si quieres conservar tu contraseña actual.</p>
+                    <label for="contrasena_actual">Contraseña actual</label>
+                    <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password">
+                    <label for="contrasena_nueva">Nueva contraseña</label>
+                    <input type="password" id="contrasena_nueva" name="contrasena_nueva" autocomplete="new-password">
+                    <small>Mínimo 8 caracteres, con mayúscula, minúscula y número.</small>
+                    <label for="repetir_contrasena">Repetir nueva contraseña</label>
+                    <input type="password" id="repetir_contrasena" name="repetir_contrasena" autocomplete="new-password">
+                <?php else: ?>
+                    <p>Esta cuenta está vinculada con <?= htmlspecialchars(ucfirst($usuarioPerfil["social_provider"]), ENT_QUOTES, 'UTF-8') ?>. Para iniciar sesión, utiliza ese proveedor.</p>
+                <?php endif; ?>
 
                 <div class="acciones-formulario-alimento">
                     <button class="boton-guardar-alimento" type="submit">Guardar cambios</button>

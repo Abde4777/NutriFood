@@ -13,6 +13,8 @@ $identificador = "";
 $recordarme = false;
 $errorLogin = "";
 $errorCaptcha = "";
+$errorSocial = isset($_SESSION["error_social"]) ? $_SESSION["error_social"] : "";
+unset($_SESSION["error_social"]);
 $mensajeExito = isset($_SESSION["mensaje_exito"]) ? $_SESSION["mensaje_exito"] : "";
 unset($_SESSION["mensaje_exito"]);
 
@@ -49,7 +51,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             require_once __DIR__ . "/../modelo/db.php";
             $usuario = buscarUsuarioPorIdentificador($pdo, $identificador);
 
-            if ($usuario && password_verify($contrasena, $usuario["password_hash"])) {
+            if ($usuario && !empty($usuario["social_provider"])) {
+                $errorLogin = "Esta cuenta usa " . ucfirst($usuario["social_provider"])
+                    . ". Continúa con ese proveedor.";
+            } elseif ($usuario && $usuario["password_hash"] !== null
+                && password_verify($contrasena, $usuario["password_hash"])) {
                 $usuarioId = (int) $usuario["id"];
 
                 if ($recordarme) {
@@ -78,11 +84,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 ];
                 header("Location: index.php");
                 exit;
+            } elseif (!$usuario || $usuario["password_hash"] === null
+                || !password_verify($contrasena, $usuario["password_hash"])) {
+                $_SESSION["loginTries"] = $intentosFallidos + 1;
+                $mostrarCaptcha = $_SESSION["loginTries"] >= 3;
+                $errorLogin = "El usuario/correo o la contraseña no son correctos.";
             }
-
-            $_SESSION["loginTries"] = $intentosFallidos + 1;
-            $mostrarCaptcha = $_SESSION["loginTries"] >= 3;
-            $errorLogin = "El usuario/correo o la contraseña no son correctos.";
         } catch (PDOException $error) {
             error_log("Error al iniciar sesión en NutriFood: " . $error->getMessage());
             $errorLogin = "No se pudo iniciar sesión. Inténtalo de nuevo más tarde.";

@@ -48,3 +48,12 @@ RECORDAR SESIÓN:
 - Al volver, el proyecto comprueba el token y recupera la sesión. Al cerrar sesión, elimina el token y la cookie.
 - La contraseña nunca se guarda en la cookie.
 - La tabla usuarios debe incluir remember_me_token y remember_me_expiry, añadidos con el ALTER TABLE facilitado.
+
+INICIO DE SESIÓN CON GITHUB (HYBRIDAUTH):
+- Instala las dependencias desde la carpeta nutrifood con `composer install --prefer-source` (requiere Git si Composer no dispone de ZIP).
+- En GitHub Developer Settings, registra una OAuth App. La URL de callback debe ser exactamente `http://localhost/practiques/Backend/NutriFood2/nutrifood/github.php` para esta instalación local. Si cambia la carpeta o el dominio, actualiza el callback en GitHub y BASE_PATH en config/.env.
+- Copia GITHUB_CLIENT_ID y GITHUB_CLIENT_SECRET de la OAuth App a config/.env. No subas el .env real a Git; config/.env.example solo contiene los nombres de las variables.
+- GitHub debe autorizar el permiso `user:email` para que podamos consultar un correo principal verificado.
+- La tabla usuarios debe tener social_id y social_provider permitiendo NULL. password_hash también debe permitir NULL para cuentas creadas directamente con GitHub.
+- Si el social_id ya existe, se inicia esa cuenta. Si no, se busca el correo verificado: si pertenece a una cuenta normal, se vincula esa misma cuenta; si no existe, se crea una cuenta social.
+- Las cuentas vinculadas o creadas con GitHub deben iniciar sesión usando GitHub, según el flujo explicado en la práctica.

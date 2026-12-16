@@ -14,7 +14,7 @@ $usuarioId = (int) $_SESSION["usuario"]["id"];
 $errores = [];
 $mensajeExito = "";
 $datosPerfil = ["nickname" => "", "email" => ""];
-$usuarioPerfil = ["foto_usuario" => null, "password_hash" => ""];
+$usuarioPerfil = ["foto_usuario" => null, "password_hash" => null, "social_provider" => null];
 
 try {
     require_once __DIR__ . "/../modelo/db.php";
@@ -58,7 +58,10 @@ try {
             || $contrasenaNueva !== ""
             || $repetirContrasena !== "";
         if ($cambiaContrasena) {
-            if (!password_verify($contrasenaActual, $usuarioPerfil["password_hash"])) {
+            if ($usuarioPerfil["password_hash"] === null) {
+                $errores[] = "Esta cuenta se creó con " . ucfirst($usuarioPerfil["social_provider"])
+                    . " y no tiene una contraseña local.";
+            } elseif (!password_verify($contrasenaActual, $usuarioPerfil["password_hash"])) {
                 $errores[] = "La contraseña actual no es correcta.";
             }
             if (strlen($contrasenaNueva) < 8
