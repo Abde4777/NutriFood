@@ -27,9 +27,13 @@
         </nav>
         <?php if ($usuarioActual !== null): ?>
             <div class="acceso-usuario">
-                <span class="usuario-icono" title="Sesión iniciada como <?= htmlspecialchars($usuarioActual["nickname"], ENT_QUOTES, 'UTF-8') ?>">
-                    <img src="images/logo_usuario.png" alt="Usuario conectado">
-                </span>
+                <a class="usuario-icono" href="perfil.php" title="Editar perfil de <?= htmlspecialchars($usuarioActual["nickname"], ENT_QUOTES, 'UTF-8') ?>" aria-label="Editar mi perfil">
+                <?php if (!empty($usuarioActual["foto_usuario"])): ?>
+                    <img class="foto-perfil-mini" src="images/Usuarios/<?= htmlspecialchars($usuarioActual["foto_usuario"], ENT_QUOTES, 'UTF-8') ?>" alt="Foto de perfil">
+                <?php else: ?>
+                    <img src="images/logo_usuario.png" alt="Editar perfil">
+                <?php endif; ?>
+            </a>
                 <a class="login-enlace" href="logout.php">Cerrar sesión</a>
             </div>
         <?php else: ?>
@@ -46,6 +50,7 @@
                 <h1>NutriFood</h1>
                 <p>Descubre la información nutricional de tus alimentos</p>
                 <form class="buscador" action="index.php" method="GET">
+                    <input type="hidden" name="orden" value="<?= htmlspecialchars($ordenElegido, ENT_QUOTES, 'UTF-8') ?>">
                     <label class="solo-lectores" for="buscar">Buscar alimentos</label>
                     <input type="search" id="buscar" name="buscar" placeholder="Busca un alimento..."
                         value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>">
@@ -65,7 +70,7 @@
                 <?php else: ?>
                     <?php foreach ($categorias as $categoria): ?>
                         <a class="categoria-card"
-                            href="index.php?categoria=<?= urlencode((string)$categoria["id"]) ?>#alimentos">
+                            href="index.php?categoria=<?= urlencode((string)$categoria["id"]) ?>&amp;orden=<?= urlencode($ordenElegido) ?>#alimentos">
                             <span class="categoria-nombre"><?= htmlspecialchars($categoria["nombre"], ENT_QUOTES, 'UTF-8') ?></span>
                             <span class="categoria-icono"><?= htmlspecialchars((string)$categoria["icono"], ENT_QUOTES, 'UTF-8') ?></span>
                         </a>
@@ -96,6 +101,12 @@
                 <?php if ($categoriaElegida !== ""): ?>
                     <input type="hidden" name="categoria" value="<?= htmlspecialchars($categoriaElegida, ENT_QUOTES, 'UTF-8') ?>">
                 <?php endif; ?>
+                <label for="orden">Ordenar alimentos por:</label>
+                <select id="orden" name="orden">
+                    <?php foreach ($opcionesOrden as $valorOrden => $textoOrden): ?>
+                        <option value="<?= htmlspecialchars($valorOrden, ENT_QUOTES, 'UTF-8') ?>" <?= $ordenElegido === $valorOrden ? "selected" : "" ?>><?= htmlspecialchars($textoOrden, ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <label for="por_pagina">Alimentos por página:</label>
                 <select id="por_pagina" name="por_pagina">
                     <?php foreach ($opcionesPorPagina as $opcion): ?>

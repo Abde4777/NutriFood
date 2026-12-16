@@ -893,3 +893,95 @@ input:focus-visible {
     outline: 3px solid #174f24;
     outline-offset: 3px;
 }
+
+/* Perfil de usuario */
+.usuario-icono {
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.usuario-icono .foto-perfil-mini {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.perfil-seccion {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 5% 48px;
+}
+
+.formulario-perfil {
+    padding: 28px;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    background: white;
+}
+
+.formulario-perfil h1,
+.formulario-perfil h2 {
+    color: var(--verde-oscuro);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.formulario-perfil h1 {
+    margin: 0 0 10px;
+}
+
+.formulario-perfil h2 {
+    margin: 26px 0 8px;
+    font-size: 1.25rem;
+}
+
+.formulario-perfil form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.formulario-perfil label {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.formulario-perfil input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--texto);
+    font: inherit;
+}
+
+.formulario-perfil input[type="file"] {
+    background: var(--fondo);
+}
+
+.perfil-foto-actual img {
+    display: block;
+    width: 120px;
+    height: 120px;
+    padding: 8px;
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    background: var(--fondo);
+    object-fit: cover;
+}
+
+.perfil-exito {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border: 1px solid #8eae81;
+    border-radius: 12px;
+    background: #eef7e8;
+    color: var(--verde-oscuro);
+}
+
+@media (max-width: 480px) {
+    .formulario-perfil {
+        padding: 20px;
+    }
+}

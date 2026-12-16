@@ -33,6 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["usuario"] = [
                     "id" => (int) $usuario["id"],
                     "nickname" => $usuario["nickname"],
+                    "foto_usuario" => $usuario["foto_usuario"],
                 ];
 
                 header("Location: index.php");

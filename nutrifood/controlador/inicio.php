@@ -12,6 +12,18 @@ $categoriaElegida = isset($_GET["categoria"]) && is_string($_GET["categoria"])
     ? trim($_GET["categoria"])
     : "";
 
+$opcionesOrden = [
+    "fecha_desc" => "Fecha de inserción: más reciente",
+    "fecha_asc" => "Fecha de inserción: más antigua",
+    "nombre_asc" => "Nombre: A-Z",
+    "nombre_desc" => "Nombre: Z-A",
+];
+$ordenElegido = isset($_GET["orden"]) && is_string($_GET["orden"])
+    ? $_GET["orden"]
+    : "fecha_desc";
+if (!array_key_exists($ordenElegido, $opcionesOrden)) {
+    $ordenElegido = "fecha_desc";
+}
 $opcionesPorPagina = [5, 10, 15, 20];
 $porPagina = 5;
 $porPaginaGuardado = isset($_COOKIE["alimentos_por_pagina"])
@@ -76,14 +88,14 @@ try {
     }
 
     $desplazamiento = ($pagina - 1) * $porPagina;
-    $alimentos = obtenerAlimentosPorPagina($pdo, $filtros, $porPagina, $desplazamiento);
+    $alimentos = obtenerAlimentosPorPagina($pdo, $filtros, $porPagina, $desplazamiento, $ordenElegido);
 } catch (PDOException $error) {
     error_log("Error al consultar NutriFood: " . $error->getMessage());
     http_response_code(500);
     $errorBaseDatos = true;
 }
 
-$parametrosPaginacion = ["por_pagina" => $porPagina];
+$parametrosPaginacion = ["por_pagina" => $porPagina, "orden" => $ordenElegido];
 if ($busqueda !== "") {
     $parametrosPaginacion["buscar"] = $busqueda;
 }

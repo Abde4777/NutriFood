@@ -46,13 +46,23 @@ function contarAlimentos($pdo, $filtros)
     return (int) $consulta->fetchColumn();
 }
 
-function obtenerAlimentosPorPagina($pdo, $filtros, $porPagina, $desplazamiento)
+function obtenerAlimentosPorPagina($pdo, $filtros, $porPagina, $desplazamiento, $ordenElegido)
 {
+    $ordenesPermitidos = [
+        "fecha_desc" => "a.creado_en DESC",
+        "fecha_asc" => "a.creado_en ASC",
+        "nombre_asc" => "a.nombre ASC",
+        "nombre_desc" => "a.nombre DESC",
+    ];
+    if (!isset($ordenesPermitidos[$ordenElegido])) {
+        $ordenElegido = "fecha_desc";
+    }
+
     $sql = "SELECT a.id, a.nombre, a.descripcion, a.imagen, c.nombre AS categoria_nombre
             FROM alimentos a
             INNER JOIN categorias c ON c.id = a.categoria_id"
         . $filtros["sql"]
-        . " ORDER BY a.id"
+        . " ORDER BY " . $ordenesPermitidos[$ordenElegido] . ", a.id ASC"
         . " LIMIT " . (int) $porPagina
         . " OFFSET " . (int) $desplazamiento;
 

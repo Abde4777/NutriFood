@@ -24,9 +24,13 @@
             </ul>
         </nav>
         <div class="acceso-usuario">
-            <span class="usuario-icono" title="Sesión iniciada como <?= htmlspecialchars($usuarioActual["nickname"], ENT_QUOTES, 'UTF-8') ?>">
-                <img src="images/logo_usuario.png" alt="Usuario conectado">
-            </span>
+            <a class="usuario-icono" href="perfil.php" title="Editar perfil de <?= htmlspecialchars($usuarioActual["nickname"], ENT_QUOTES, 'UTF-8') ?>" aria-label="Editar mi perfil">
+                <?php if (!empty($usuarioActual["foto_usuario"])): ?>
+                    <img class="foto-perfil-mini" src="images/Usuarios/<?= htmlspecialchars($usuarioActual["foto_usuario"], ENT_QUOTES, 'UTF-8') ?>" alt="Foto de perfil">
+                <?php else: ?>
+                    <img src="images/logo_usuario.png" alt="Editar perfil">
+                <?php endif; ?>
+            </a>
             <a class="login-enlace" href="logout.php">Cerrar sesión</a>
         </div>
     </header>
