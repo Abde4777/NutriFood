@@ -23,6 +23,9 @@
                 <li><a href="index.php">Inicio</a></li>
                 <li><a href="index.php#categorias">Categorías</a></li>
                 <li><a href="index.php#alimentos">Alimentos</a></li>
+                <?php if (!empty($_SESSION["usuario"]["admin"])): ?>
+                    <li><a href="usuarios.php">Usuarios</a></li>
+                <?php endif; ?>
             </ul>
         </nav>
         <?php if ($usuarioActual !== null): ?>
@@ -53,6 +56,16 @@
                         <img src="images/Alimentos/<?= htmlspecialchars((string)$alimentoSeleccionado["imagen"], ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($alimentoSeleccionado["nombre"], ENT_QUOTES, 'UTF-8') ?>">
                     </div>
+                    <?php if (!empty($alimentoSeleccionado["autor_nickname"])): ?>
+                        <p class="autor-alimento">Publicado por: <?= htmlspecialchars($alimentoSeleccionado["autor_nickname"], ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php elseif ($alimentoSinPropietario && $usuarioActual !== null): ?>
+                        <form action="reclamar_alimento.php" method="POST">
+                            <input type="hidden" name="alimento_id" value="<?= (int) $alimentoSeleccionado["id"] ?>">
+                            <button class="boton-anadir-alimento" type="submit">Administrar como autor</button>
+                        </form>
+                    <?php elseif ($alimentoSinPropietario): ?>
+                        <p class="autor-alimento">Este alimento no tiene propietario. <a href="login.php">Inicia sesión</a> para administrarlo como autor.</p>
+                    <?php endif; ?>
                     <?php if ($esPropietario): ?>
                         <div class="acciones-propietario">
                             <a class="boton-modificar-alimento" href="editar_alimento.php?id=<?= (int) $alimentoSeleccionado["id"] ?>">

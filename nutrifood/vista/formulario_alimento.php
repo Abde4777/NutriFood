@@ -21,6 +21,9 @@
                 <li><a href="index.php">Inicio</a></li>
                 <li><a href="index.php#categorias">Categorías</a></li>
                 <li><a href="index.php#alimentos">Alimentos</a></li>
+                <?php if (!empty($_SESSION["usuario"]["admin"])): ?>
+                    <li><a href="usuarios.php">Usuarios</a></li>
+                <?php endif; ?>
             </ul>
         </nav>
         <div class="acceso-usuario">

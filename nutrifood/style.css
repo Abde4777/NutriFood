@@ -907,6 +907,85 @@ input:focus-visible {
     object-fit: cover;
 }
 
+.usuarios-seccion {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 36px 5% 48px;
+}
+
+.usuarios-seccion h1 {
+    color: var(--verde-oscuro);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.tabla-usuarios-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-usuarios {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.tabla-usuarios th,
+.tabla-usuarios td {
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    text-align: left;
+}
+
+.tabla-usuarios th {
+    background: var(--tarjeta);
+    color: var(--verde-oscuro);
+}
+
+.tabla-usuarios tbody tr:nth-child(even) {
+    background: #f7faf4;
+}
+
+.usuario-admin-foto {
+    display: block;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.acciones-usuario-admin form {
+    display: inline-block;
+    margin: 3px;
+}
+
+.boton-admin {
+    border: 1px solid var(--borde);
+    border-radius: 22px;
+    padding: 9px 14px;
+    background: var(--tarjeta);
+    color: var(--texto);
+    font: inherit;
+    cursor: pointer;
+}
+
+.boton-admin:hover {
+    background: #bed5b0;
+}
+
+.usuarios-mensaje {
+    padding: 12px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: #eef7e8;
+    color: var(--verde-oscuro);
+}
+
+.autor-alimento {
+    margin: 8px 0 16px;
+    color: var(--verde-oscuro);
+    font-weight: bold;
+}
+
 .perfil-seccion {
     max-width: 760px;
     margin: 0 auto;

@@ -35,6 +35,13 @@ RECAPTCHA:
 - La clave pública aparece en el formulario. La clave secreta solo se utiliza en el servidor para validar la respuesta con Google.
 - El contador de intentos fallidos se guarda en la sesión y se reinicia al iniciar sesión correctamente.
 
+ADMINISTRACIÓN DE USUARIOS:
+- Añade el campo `admin` con: ALTER TABLE usuarios ADD COLUMN admin TINYINT(1) NOT NULL DEFAULT 0;
+- Registra una cuenta normal y promuévela desde phpMyAdmin con UPDATE usuarios SET admin = 1 WHERE id = ID_DE_TU_USUARIO;
+- Los administradores pueden listar usuarios, asignar el rol admin a cuentas normales y eliminar usuarios normales. No pueden eliminar su propia cuenta ni otras cuentas admin desde la interfaz.
+- Las contraseñas no aparecen en el listado: la base de datos solo conserva sus hashes.
+- Al borrar un usuario, `ON DELETE SET NULL` conserva sus alimentos públicos y los deja sin propietario. Un usuario con sesión puede reclamarlos como autor desde su ficha.
+
 RECORDAR SESIÓN:
 - El formulario de login tiene «Recordarme» para mantener el acceso hasta 30 días.
 - La cookie contiene un token aleatorio. usuarios.remember_me_token guarda solo su hash SHA-256 y remember_me_expiry su fecha de caducidad.

@@ -67,6 +67,7 @@ function iniciarSesionUsuario()
                         "id" => (int) $usuario["id"],
                         "nickname" => $usuario["nickname"],
                         "foto_usuario" => $usuario["foto_usuario"],
+                        "admin" => (int) $usuario["admin"],
                     ];
                 } else {
                     borrarCookieRecordarme();

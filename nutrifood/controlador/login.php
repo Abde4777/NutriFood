@@ -74,6 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     "id" => $usuarioId,
                     "nickname" => $usuario["nickname"],
                     "foto_usuario" => $usuario["foto_usuario"],
+                    "admin" => (int) $usuario["admin"],
                 ];
                 header("Location: index.php");
                 exit;

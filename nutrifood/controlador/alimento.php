@@ -10,6 +10,7 @@ $idSolicitado = isset($_GET["id"]) && is_string($_GET["id"])
     : false;
 $alimentoSeleccionado = null;
 $esPropietario = false;
+$alimentoSinPropietario = false;
 $errorBaseDatos = false;
 
 if ($idSolicitado !== false) {
@@ -19,6 +20,8 @@ if ($idSolicitado !== false) {
         $esPropietario = $alimentoSeleccionado
             && $usuarioActual !== null
             && (int) $alimentoSeleccionado["usuario_id"] === (int) $usuarioActual["id"];
+        $alimentoSinPropietario = $alimentoSeleccionado
+            && $alimentoSeleccionado["usuario_id"] === null;
     } catch (PDOException $error) {
         error_log("Error al cargar un alimento de NutriFood: " . $error->getMessage());
         http_response_code(500);

@@ -2,7 +2,7 @@
 function buscarUsuarioPorIdentificador($pdo, $identificador)
 {
     $consulta = $pdo->prepare(
-        "SELECT id, nickname, email, password_hash, foto_usuario
+        "SELECT id, nickname, email, password_hash, foto_usuario, admin
          FROM usuarios
          WHERE nickname = :nickname OR email = :email
          LIMIT 1"
@@ -112,7 +112,7 @@ function guardarTokenRecordar($pdo, $usuarioId, $hashToken, $fechaCaducidad)
 function buscarUsuarioPorTokenRecordar($pdo, $hashToken)
 {
     $consulta = $pdo->prepare(
-        "SELECT id, nickname, foto_usuario
+        "SELECT id, nickname, foto_usuario, admin
          FROM usuarios
          WHERE remember_me_token = :token AND remember_me_expiry > NOW()
          LIMIT 1"
@@ -129,4 +129,30 @@ function borrarTokenRecordar($pdo, $usuarioId)
          WHERE id = :id"
     );
     $consulta->execute([":id" => $usuarioId]);
+}
+
+function obtenerTodosLosUsuarios($pdo)
+{
+    $consulta = $pdo->query(
+        "SELECT id, nickname, email, foto_usuario, admin FROM usuarios ORDER BY nickname"
+    );
+    return $consulta->fetchAll();
+}
+
+function asignarRolAdmin($pdo, $usuarioId, $adminActualId)
+{
+    $consulta = $pdo->prepare(
+        "UPDATE usuarios SET admin = 1 WHERE id = :id AND id <> :admin_actual AND admin = 0"
+    );
+    $consulta->execute([":id" => $usuarioId, ":admin_actual" => $adminActualId]);
+    return $consulta->rowCount() > 0;
+}
+
+function eliminarUsuarioNormal($pdo, $usuarioId, $adminActualId)
+{
+    $consulta = $pdo->prepare(
+        "DELETE FROM usuarios WHERE id = :id AND id <> :admin_actual AND admin = 0"
+    );
+    $consulta->execute([":id" => $usuarioId, ":admin_actual" => $adminActualId]);
+    return $consulta->rowCount() > 0;
 }

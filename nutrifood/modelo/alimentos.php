@@ -76,9 +76,11 @@ function obtenerAlimentoPorId($pdo, $id)
 {
     $consulta = $pdo->prepare(
         "SELECT a.id, a.nombre, a.descripcion, a.ingredientes, a.imagen, a.usuario_id,
+                u.nickname AS autor_nickname,
                 a.kcal, a.grasas, a.grasas_saturadas, a.hidratos, a.azucares,
                 a.fibra, a.proteinas, a.sal
          FROM alimentos a
+         LEFT JOIN usuarios u ON u.id = a.usuario_id
          WHERE a.id = :id"
     );
     $consulta->execute([":id" => $id]);
@@ -181,5 +183,15 @@ function eliminarAlimentoPropio($pdo, $id, $usuarioId)
         ":usuario_id" => $usuarioId,
     ]);
 
+    return $consulta->rowCount() > 0;
+}
+
+function reclamarAlimentoSinPropietario($pdo, $alimentoId, $usuarioId)
+{
+    $consulta = $pdo->prepare(
+        "UPDATE alimentos SET usuario_id = :usuario_id
+         WHERE id = :id AND usuario_id IS NULL"
+    );
+    $consulta->execute([":usuario_id" => $usuarioId, ":id" => $alimentoId]);
     return $consulta->rowCount() > 0;
 }
